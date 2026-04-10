@@ -5,7 +5,7 @@ Transcripts are saved as JSON files in the transcripts/ folder.
 
 import json
 from pathlib import Path
-from deepgram import DeepgramClient, PrerecordedOptions
+from deepgram import DeepgramClient
 from config import DEEPGRAM_API_KEY, DOWNLOAD_DIR, TRANSCRIPT_DIR
 
 
@@ -27,23 +27,19 @@ def transcribe_audio(audio_file):
     if meta_file.exists():
         meta = json.loads(meta_file.read_text())
 
-    # Call Deepgram
-    client = DeepgramClient(DEEPGRAM_API_KEY)
+    # Call Deepgram (SDK v6 API)
+    client = DeepgramClient(api_key=DEEPGRAM_API_KEY)
 
     with open(audio_file, "rb") as f:
         audio_bytes = f.read()
 
-    options = PrerecordedOptions(
+    response = client.listen.v1.media.transcribe_file(
+        request=audio_bytes,
         model="nova-2",
         language="en",
-        smart_format=True,   # adds punctuation, capitalisation, etc.
+        smart_format=True,
         punctuate=True,
         paragraphs=True,
-    )
-
-    response = client.listen.prerecorded.v("1").transcribe_file(
-        {"buffer": audio_bytes},
-        options,
     )
 
     transcript_text = response.results.channels[0].alternatives[0].transcript

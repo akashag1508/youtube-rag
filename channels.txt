@@ -1,13 +1,1 @@
-# YouTube Knowledge Base - Channel / Playlist URLs
-# Add one URL per line. Lines starting with # are ignored.
-#
-# Supported URL formats:
-#   https://www.youtube.com/@channelname/videos
-#   https://www.youtube.com/channel/UCxxxxxxxxxxxxxxxxxx/videos
-#   https://www.youtube.com/playlist?list=PLxxxxxxxxxxxxxxxxxx
-#
-# Tip: Add /videos at the end of a channel URL to skip Shorts and Live streams.
-#
-# Examples (delete these and add your own):
-# https://www.youtube.com/@lexfridman/videos
-# https://www.youtube.com/@hubermanlab/videos
+https://youtube.com/playlist?list=PLHJHMiGyA5ULZij-SiHGt15x079Ty2mic&si=JN2N6KXTyvTw7sJD

@@ -58,7 +58,7 @@ def answer(question, history):
     seen_urls = set()
 
     for match in results.matches:
-        if match.score < 0.70:   # ignore low-relevance results
+        if match.score < 0.30:   # ignore low-relevance results
             continue
         meta = match.metadata
         context_blocks.append(f"[Video: {meta.get('title', 'Unknown')}]\n{meta.get('text', '')}")

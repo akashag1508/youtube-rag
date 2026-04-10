@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \"import streamlit, yt_dlp, deepgram, pinecone, openai, dotenv; print\\('ALL OK'\\)\")",
+      "Bash(pip install:*)",
+      "Bash(python -c \"import deepgram; print\\(dir\\(deepgram\\)\\)\")",
+      "Bash(python -c \"from deepgram import DeepgramClient; c = DeepgramClient.__module__; print\\(c\\)\")",
+      "Bash(python -c \"import deepgram; print\\(deepgram.__version__\\)\")",
+      "Bash(python -c \"from deepgram import DeepgramClient; client = DeepgramClient.__new__\\(DeepgramClient\\); print\\(dir\\(client.listen\\)\\)\")",
+      "Bash(python -c ':*)",
+      "Bash(python -c \"import transcriber; print\\('transcriber OK'\\)\")",
+      "Bash(python -c \"import app\")",
+      "Bash(python -c \"from config import AZURE_OPENAI_API_KEY, AZURE_OPENAI_CHAT_DEPLOYMENT, AZURE_OPENAI_ENDPOINT; print\\('KEY set:', bool\\(AZURE_OPENAI_API_KEY\\)\\); print\\('CHAT DEPLOYMENT:', AZURE_OPENAI_CHAT_DEPLOYMENT\\); print\\('ENDPOINT:', AZURE_OPENAI_ENDPOINT\\)\")",
+      "Bash(ls c:/Users/AkashAgrawal/youtube-rag/downloads/*.json)"
+    ]
+  }
+}
