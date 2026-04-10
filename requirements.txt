@@ -1,0 +1,6 @@
+streamlit>=1.32.0
+yt-dlp>=2024.3.10
+deepgram-sdk>=3.2.7
+pinecone>=3.2.2
+openai>=1.14.0
+python-dotenv>=1.0.1
