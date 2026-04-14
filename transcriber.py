@@ -44,7 +44,6 @@ def transcribe_audio(audio_file):
 
     transcript_text = response.results.channels[0].alternatives[0].transcript
 
-    # Build result dict
     result = {
         **meta,
         "transcript": transcript_text,

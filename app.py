@@ -8,12 +8,8 @@ A Streamlit app that lets you:
   4. Chat with all your videos using Azure OpenAI
 """
 
-import json
 import streamlit as st
-from pathlib import Path
-from dotenv import load_dotenv
-
-load_dotenv()
+import streamlit.components.v1 as components
 
 import downloader
 import transcriber
@@ -102,7 +98,16 @@ with tab_dl:
         height=180,
     )
 
-    col1, col2 = st.columns([1, 4])
+    # Dragger to select number of videos to download per channel (1-100, default 5)
+    num_videos = st.slider(
+        "Videos per channel to download",
+        min_value=1,
+        max_value=100,
+        value=5,
+        help="Number of videos to download per channel for transcription",
+    )
+
+    col1, _ = st.columns([1, 4])
     with col1:
         save_clicked = st.button("💾 Save channels.txt")
     if save_clicked:
@@ -130,7 +135,7 @@ with tab_dl:
                 try:
                     videos = downloader.download_channel(
                         url,
-                        max_videos=max_videos,
+                        max_videos=num_videos,
                         days_back=days_back,
                         progress_callback=lambda m: status.info(m),
                     )
@@ -145,15 +150,41 @@ with tab_dl:
     st.divider()
     st.subheader("Downloaded Videos")
     videos = downloader.get_downloaded_videos()
+
+    # Button to backfill missing metadata for existing audio files
+    if st.button("🔁 Backfill missing metadata"):
+        with st.spinner("Fetching metadata for files missing .json..."):
+            result = downloader.backfill_metadata(progress_callback=lambda m: st.info(m))
+        fixed = result.get("fixed", [])
+        failed = result.get("failed", [])
+        if fixed:
+            st.success(f"Fixed metadata for {len(fixed)} file(s).")
+        if failed:
+            st.error(f"Failed to fetch metadata for {len(failed)} file(s). See details below.")
+            for vid, err in failed:
+                st.write(f"- {vid}: {err}")
+        # Refresh to show newly-created metadata
+        # Refresh to show newly-created metadata: prefer experimental_rerun, fallback to JS reload
+        try:
+            st.experimental_rerun()
+        except Exception:
+            try:
+                # Use a small delayed client-side reload so the success message is visible
+                components.html("<script>setTimeout(()=>location.reload(), 800);</script>", height=0)
+            except Exception:
+                st.info("Metadata updated. Please refresh the page to see changes.")
+
     if videos:
         for v in videos:
-            audio = downloader.find_audio_file(v["id"])
+            audio = downloader.find_audio_file(v.get("id", ""))
             icon = "🎵" if audio else "⚠️"
-            st.write(
-                f"{icon} [{v['title']}]({v['url']})  —  "
-                f"*{v.get('channel', 'Unknown')}*  "
-                f"({v.get('upload_date', '')})"
-            )
+            title = v.get('title', v.get('id', 'Unknown'))
+            url = v.get('url', '')
+            meta_info = f"*{v.get('channel', 'Unknown')}*  ({v.get('upload_date', '')})"
+            if url:
+                st.write(f"{icon} [{title}]({url})  —  {meta_info}")
+            else:
+                st.write(f"{icon} {title}  —  {meta_info}")
     else:
         st.info("No videos downloaded yet.")
 
@@ -235,31 +266,42 @@ with tab_idx:
     if not transcript_files:
         st.warning("No transcripts found. Complete the **Transcribe** step first.")
     else:
-        st.write(f"Found **{len(transcript_files)}** transcript(s) ready to index.")
+        indexed_ids = vectorizer.get_indexed_ids()
+        pending_files = [tf for tf in transcript_files if tf.stem not in indexed_ids]
 
-        if st.button("🗄️ Index All to Pinecone", type="primary"):
-            prog = st.progress(0)
-            status = st.empty()
-            total_chunks = 0
-            errors = []
+        col1, col2, col3 = st.columns(3)
+        col1.metric("Total transcripts", len(transcript_files))
+        col2.metric("Already indexed", len(indexed_ids))
+        col3.metric("Pending", len(pending_files))
 
-            for i, tf in enumerate(transcript_files):
-                status.info(f"Indexing {i + 1}/{len(transcript_files)}: {tf.stem}")
-                try:
-                    chunks = vectorizer.index_transcript(tf)
-                    total_chunks += chunks
-                except Exception as e:
-                    errors.append(f"{tf.name}: {e}")
-                prog.progress((i + 1) / len(transcript_files))
+        st.divider()
 
-            if errors:
-                for err in errors:
-                    st.error(err)
-            else:
-                st.success(
-                    f"✅ Done! Indexed **{total_chunks}** chunks from "
-                    f"**{len(transcript_files)}** transcript(s)."
-                )
+        if not pending_files:
+            st.success("✅ All transcripts are already indexed!")
+        else:
+            if st.button("🗄️ Index Pending to Pinecone", type="primary"):
+                prog = st.progress(0)
+                status = st.empty()
+                total_chunks = 0
+                errors = []
+
+                for i, tf in enumerate(pending_files):
+                    status.info(f"Indexing {i + 1}/{len(pending_files)}: {tf.stem}")
+                    try:
+                        chunks = vectorizer.index_transcript(tf)
+                        total_chunks += chunks
+                    except Exception as e:
+                        errors.append(f"{tf.name}: {e}")
+                    prog.progress((i + 1) / len(pending_files))
+
+                if errors:
+                    for err in errors:
+                        st.error(err)
+                else:
+                    st.success(
+                        f"✅ Done! Indexed **{total_chunks}** chunks from "
+                        f"**{len(pending_files)}** transcript(s)."
+                    )
 
 
 # ══════════════════════════════════════════════════════════

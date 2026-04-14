@@ -13,7 +13,6 @@ from config import (
     AZURE_OPENAI_EMBEDDING_DEPLOYMENT,
 )
 
-# ── Clients (initialised once at import time) ──────────────
 _openai = AzureOpenAI(
     azure_endpoint=AZURE_OPENAI_ENDPOINT,
     api_key=AZURE_OPENAI_API_KEY,
@@ -21,18 +20,20 @@ _openai = AzureOpenAI(
 )
 
 
+_pinecone = Pinecone(api_key=PINECONE_API_KEY)
+
+
 def _get_pinecone_index():
     """Create the Pinecone index if it doesn't exist, then return it."""
-    pc = Pinecone(api_key=PINECONE_API_KEY)
-    existing = [idx.name for idx in pc.list_indexes()]
+    existing = [idx.name for idx in _pinecone.list_indexes()]
     if PINECONE_INDEX_NAME not in existing:
-        pc.create_index(
+        _pinecone.create_index(
             name=PINECONE_INDEX_NAME,
             dimension=EMBEDDING_DIMENSIONS,
             metric="cosine",
             spec=ServerlessSpec(cloud="aws", region="us-east-1"),
         )
-    return pc.Index(PINECONE_INDEX_NAME)
+    return _pinecone.Index(PINECONE_INDEX_NAME)
 
 
 def _chunk_text(text, chunk_size=400, overlap=50):
@@ -57,6 +58,27 @@ def _embed(text):
         model=AZURE_OPENAI_EMBEDDING_DEPLOYMENT,
     )
     return response.data[0].embedding
+
+
+def get_indexed_ids():
+    """Return set of video IDs that are already indexed in Pinecone.
+
+    Checks by fetching the first chunk ID (chunk 0) for every transcript
+    file — one batch Pinecone call instead of one per video.
+    """
+    from config import TRANSCRIPT_DIR
+    index = _get_pinecone_index()
+
+    # Build a map of {first_chunk_id -> video_id} for all transcript files
+    candidate = {
+        hashlib.md5(f"{f.stem}_0".encode()).hexdigest(): f.stem
+        for f in TRANSCRIPT_DIR.glob("*.json")
+    }
+    if not candidate:
+        return set()
+
+    response = index.fetch(ids=list(candidate.keys()))
+    return {candidate[vid_id] for vid_id in response.vectors}
 
 
 def index_transcript(transcript_file):

@@ -18,6 +18,7 @@ _openai = AzureOpenAI(
     api_key=AZURE_OPENAI_API_KEY,
     api_version=AZURE_OPENAI_API_VERSION,
 )
+_pinecone = Pinecone(api_key=PINECONE_API_KEY)
 
 SYSTEM_PROMPT = """You are a helpful assistant that answers questions based on YouTube video transcripts.
 Use only the provided context to answer. If the answer is not in the context, say so honestly.
@@ -48,8 +49,7 @@ def answer(question, history):
     query_vector = _embed(question)
 
     # 2. Search Pinecone
-    pc = Pinecone(api_key=PINECONE_API_KEY)
-    index = pc.Index(PINECONE_INDEX_NAME)
+    index = _pinecone.Index(PINECONE_INDEX_NAME)
     results = index.query(vector=query_vector, top_k=5, include_metadata=True)
 
     # 3. Build context and deduplicated source list
