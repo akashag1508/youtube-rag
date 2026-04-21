@@ -101,17 +101,20 @@ def index_transcript(transcript_file):
     index = _get_pinecone_index()
     chunks = _chunk_text(text)
 
+    # Use file stem as authoritative video_id so it always matches get_indexed_ids()
+    video_id = data.get("id", "") or transcript_file.stem
+
     vectors = []
     for i, chunk in enumerate(chunks):
         # Stable ID: md5 of video_id + chunk position
-        chunk_id = hashlib.md5(f"{data.get('id', '')}_{i}".encode()).hexdigest()
+        chunk_id = hashlib.md5(f"{video_id}_{i}".encode()).hexdigest()
         vectors.append(
             {
                 "id": chunk_id,
                 "values": _embed(chunk),
                 "metadata": {
                     "text": chunk,
-                    "video_id": data.get("id", ""),
+                    "video_id": video_id,
                     "title": data.get("title", "Unknown"),
                     "channel": data.get("channel", "Unknown"),
                     "url": data.get("url", ""),
