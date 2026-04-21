@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.pyc
+*.pyo
+
+# Audio/video downloads - too large for git
+downloads/*.m4a
+downloads/*.webm
+downloads/*.mp3
+downloads/*.opus
+downloads/*.ogg
+downloads/*.part
+downloads/*.mp4
