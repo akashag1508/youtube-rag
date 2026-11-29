@@ -3,11 +3,10 @@ __pycache__/
 *.pyc
 *.pyo
 
-# Audio/video downloads - too large for git
-downloads/*.m4a
-downloads/*.webm
-downloads/*.mp3
-downloads/*.opus
-downloads/*.ogg
-downloads/*.part
-downloads/*.mp4
+# Local Claude Code settings
+.claude/
+
+# Runtime data: audio, video metadata and transcripts are generated per user
+# and may contain copyrighted material, so they never go into git
+downloads/
+transcripts/

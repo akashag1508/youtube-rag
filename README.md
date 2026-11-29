@@ -110,8 +110,8 @@ Each step can incur provider usage or cloud charges. Download and process only c
 ├── chatbot.py         # Retrieval-augmented question answering
 ├── config.py          # Environment variables and local data paths
 ├── channels.txt       # Default YouTube channel / playlist URLs
-├── downloads/         # Downloaded audio and metadata (created/used at runtime)
-├── transcripts/       # Transcript JSON files (created/used at runtime)
+├── downloads/         # Downloaded audio and metadata (created at runtime, not in git)
+├── transcripts/       # Transcript JSON files (created at runtime, not in git)
 ├── .env.example       # Environment variable template
 └── requirements.txt   # Python dependencies
 ```
@@ -119,7 +119,7 @@ Each step can incur provider usage or cloud charges. Download and process only c
 ## Notes for running and contributing
 
 - **Pinecone compatibility:** the index is created with 1536 dimensions and cosine similarity. If you configure a different embedding model, verify its output dimension and use a compatible Pinecone index.
-- **Generated and sensitive data:** `.env` is ignored by Git, and audio formats are ignored under `downloads/`. Review transcript JSON, metadata, logs, and any local configuration before committing; they may contain private or copyrighted material. The repository currently includes transcript examples.
+- **Generated and sensitive data:** `.env`, `downloads/` and `transcripts/` are ignored by Git. Audio, video metadata and transcripts are created on your machine when you run the pipeline and may contain copyrighted material, so they are never committed. A fresh clone starts with an empty knowledge base.
 - **Costs and limits:** transcription, embedding, chat, and Pinecone usage may be billable. Start with a small number of videos and check provider quotas and pricing.
 - **Tests:** no automated test suite is included yet. Validate provider credentials and a small end-to-end run in your own environment.
 - **License:** no license is currently declared. Until one is added, do not assume others have permission to reuse or redistribute this project's code.
